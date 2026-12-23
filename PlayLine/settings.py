@@ -38,6 +38,20 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'billing_app',
+    'edit_user_information_app',
+    'entry_app',
+    'home_app',
+    'login_app',
+    'match_app',
+    'notification_app',
+    'passchange_app',
+    'passreset_app',
+    'signup_app',
+    'spectator_app',
+    'tournament_app',
+    'userdelete_app',
+    'video_app',
 ]
 
 MIDDLEWARE = [
@@ -55,7 +69,7 @@ ROOT_URLCONF = 'PlayLine.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
