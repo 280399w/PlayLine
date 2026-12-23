@@ -58,8 +58,8 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     last_name = models.CharField("姓", max_length=50)
     first_name = models.CharField("名", max_length=50)
-    email = models.CharField("メールアドレス", max_length=256, unique=True)
-    password = models.CharField("パスワード", max_length=256)
+    email = models.CharField("メールアドレス", max_length=254, unique=True)
+    password = models.CharField("パスワード", max_length=255)
     registered_date = models.DateField("登録日", default=timezone.localdate)
     is_active = models.BooleanField("有効フラグ", default=True)
     is_staff = models.BooleanField("管理画面権限", default=False)
