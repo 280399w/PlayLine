@@ -37,7 +37,7 @@
 
     <nav class="auth-links" aria-label="認証関連リンク">
       <a href="{% url 'signup_app:signup' %}">アカウントをお持ちでない方はこちら（新規登録）</a>
-      <!-- 機能3（パスワード再設定）実装時にリンクを追加 -->
+      <a href="{% url 'passreset_app:request' %}">パスワードをお忘れの方はこちら</a>
     </nav>
   </form>
 {% endblock %}

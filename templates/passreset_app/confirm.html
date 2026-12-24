@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}新しいパスワードの設定 | Play Line{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">新しいパスワードの設定</h1>
+
+  {% if validlink %}
+    <form method="post" action="" class="form-narrow" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="message-box message-error" role="alert">
+          {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.new_password.id_for_label }}">新しいパスワード</label>
+        {{ form.new_password }}
+        <p class="field-help">12文字以上で、推測されやすい語句や氏名・メールに似たものは避けてください。</p>
+        {% for error in form.new_password.errors %}
+          <p class="field-error" role="alert">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.new_password_confirm.id_for_label }}">確認用パスワード</label>
+        {{ form.new_password_confirm }}
+        {% for error in form.new_password_confirm.errors %}
+          <p class="field-error" role="alert">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn-primary">パスワードを変更する</button>
+    </form>
+  {% else %}
+    <div class="form-narrow">
+      <div class="message-box message-error" role="alert">
+        {% if error_message %}
+          {{ error_message }}
+        {% else %}
+          このリンクは無効か、有効期限が切れています。再度パスワード再設定を申請してください。
+        {% endif %}
+      </div>
+
+      <a href="{% url 'passreset_app:request' %}" class="btn-primary">再設定をやり直す</a>
+
+      <nav class="auth-links" aria-label="認証関連リンク">
+        <a href="{% url 'login_app:login' %}">ログイン画面へ戻る</a>
+      </nav>
+    </div>
+  {% endif %}
+{% endblock %}

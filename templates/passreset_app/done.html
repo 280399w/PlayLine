@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}送信受付完了 | Play Line{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">送信受付完了</h1>
+
+  <div class="form-narrow">
+    <div class="message-box" role="status">
+      ご入力いただいたメールアドレスが登録されている場合、パスワード再設定用のURLを送信しました。メールをご確認ください。
+    </div>
+
+    <a href="{% url 'login_app:login' %}" class="btn-primary">ログイン画面へ戻る</a>
+  </div>
+{% endblock %}
