@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}アカウント登録 | Play Line{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">アカウント登録</h1>
+
+  <form method="post" action="{% url 'signup_app:signup' %}" class="form-narrow" novalidate>
+    {% csrf_token %}
+
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label" for="{{ form.last_name.id_for_label }}">姓</label>
+        {{ form.last_name }}
+        {% for error in form.last_name.errors %}
+          <p class="field-error" role="alert">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.first_name.id_for_label }}">名</label>
+        {{ form.first_name }}
+        {% for error in form.first_name.errors %}
+          <p class="field-error" role="alert">{{ error }}</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="{{ form.email.id_for_label }}">メールアドレス</label>
+      {{ form.email }}
+      {% for error in form.email.errors %}
+        <p class="field-error" role="alert">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="{{ form.password.id_for_label }}">パスワード</label>
+      {{ form.password }}
+      <p class="helper-text">12文字以上で、推測されやすい語句や氏名・メールに似たものは避けてください。</p>
+      {% for error in form.password.errors %}
+        <p class="field-error" role="alert">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="{{ form.password_confirm.id_for_label }}">確認用パスワード</label>
+      {{ form.password_confirm }}
+      {% for error in form.password_confirm.errors %}
+        <p class="field-error" role="alert">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn-primary">登録する</button>
+
+    <nav class="auth-links" aria-label="認証関連リンク">
+      <a href="{% url 'login_app:login' %}">ログイン画面へ戻る</a>
+    </nav>
+  </form>
+{% endblock %}

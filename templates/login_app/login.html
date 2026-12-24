@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}ログイン | Play Line{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">ログイン</h1>
+
+  <form method="post" action="{% url 'login_app:login' %}" class="form-narrow" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    {% if form.non_field_errors %}
+      <div class="message-box message-error" role="alert">
+        {% for error in form.non_field_errors %}
+          <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="field-group">
+      <label class="field-label" for="{{ form.email.id_for_label }}">メールアドレス</label>
+      {{ form.email }}
+      {% for error in form.email.errors %}
+        <p class="field-error" role="alert">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="{{ form.password.id_for_label }}">パスワード</label>
+      {{ form.password }}
+      {% for error in form.password.errors %}
+        <p class="field-error" role="alert">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn-primary">ログイン</button>
+
+    <nav class="auth-links" aria-label="認証関連リンク">
+      <a href="{% url 'signup_app:signup' %}">アカウントをお持ちでない方はこちら（新規登録）</a>
+      <!-- 機能3（パスワード再設定）実装時にリンクを追加 -->
+    </nav>
+  </form>
+{% endblock %}

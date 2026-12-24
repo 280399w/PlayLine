@@ -1,3 +1,6 @@
-
 __pycache__/
 *.py[cod]
+
+.venv/
+PlayLine/local_settings.py
+db.sqlite3

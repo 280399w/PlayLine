@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}登録完了 | Play Line{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">アカウント登録完了</h1>
+  <div class="form-narrow">
+    <div class="message-box message-info">
+      アカウントの登録が完了しました。ログインしてご利用ください。
+    </div>
+    <a href="{% url 'login_app:login' %}" class="btn-primary">ログイン画面へ</a>
+  </div>
+{% endblock %}

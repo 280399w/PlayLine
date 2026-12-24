@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -97,7 +98,7 @@ DATABASES = {
 	'HOST': '127.0.0.1',
 	'PORT': '3306',
 	'OPTIONS': {
-		'charset': 'utf8mb4',
+	    'charset': 'utf8mb4',
 	},
     }
 }
@@ -109,15 +110,23 @@ DATABASES = {
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        'OPTIONS': {
+            'user_attributes': ('email', 'last_name', 'first_name'),
+            'max_similarity': 0.7,
+        },
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 12},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
     },
     {
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    },
+    {
+        'NAME': 'user_app.validators.PlayLinePasswordSimilarityValidator',
     },
 ]
 
@@ -145,3 +154,32 @@ STATIC_ROOT = '/home/ec2-user/playline/SoftwareEngineering/PlayLine/static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'user_app.User'
+
+# 認証・セッション・リダイレクト設定
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/login/'
+
+SESSION_COOKIE_AGE = 1800
+SESSION_SAVE_EVERY_REQUEST = True
+SECURE_REFERRER_POLICY = 'same-origin'
+
+# パスワード再設定リンク有効期限（秒）
+PASSWORD_RESET_TIMEOUT = 1800
+
+# 開発用メール送信（runserver のターミナルに出力）
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@playline.example')
+
+# 再設定URL生成用の固定サイトURL
+SITE_URL = os.environ.get('SITE_URL', 'http://18.207.87.111:8000')
+
+# 回数制限キーのHMAC用秘密鍵・プロキシ設定
+RATE_LIMIT_SECRET = os.environ.get('RATE_LIMIT_SECRET', SECRET_KEY)
+TRUST_X_FORWARDED_FOR = os.environ.get('TRUST_X_FORWARDED_FOR', 'false').lower() == 'true'
+
+# ローカル環境専用の上書き設定（Git管理外）
+try:
+    from .local_settings import *  # noqa: F401, F403
+except ImportError:
+    pass
