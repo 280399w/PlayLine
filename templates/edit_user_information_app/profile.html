@@ -1,0 +1,18 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page my">
+<style>.my.pl-page{max-width:960px}.my-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}.my-menu a{display:block;padding:12px;margin-bottom:8px;background:var(--primary-soft);border-radius:8px;text-decoration:none;font-weight:700}.my #id_avatar_color{display:flex;gap:16px;flex-wrap:wrap}.my #id_avatar_color input{width:auto;min-height:0}</style>
+{% for m in messages %}<p role="alert">{{ m }}</p>{% endfor %}
+<h1>マイページ</h1>
+<div class="my-cols">
+<form method="post">{% csrf_token %}
+{% if player %}<h2>{{ player.player_name }}</h2><p>ID: {{ player.pk }} ／ <a href="{% url 'spectator_app:player' player.pk %}">公開ページ</a></p>{% endif %}
+{{ form.as_p }}<button>変更を保存する</button></form>
+<section class="my-menu"><h2>メニュー</h2>
+<a href="{% url 'spectator_app:favorites' %}">お気に入りの競技者</a>
+<a href="{% url 'entry_app:mine' %}">参加大会一覧</a>
+<a href="{% url 'billing_app:index' %}">契約状況・料金プラン</a>
+<a href="{% url 'notification_app:list' %}">受信トレイ</a>
+<a href="{% url 'userdelete_app:delete' %}">退会する</a>
+</section></div></div>
+{% endblock %}

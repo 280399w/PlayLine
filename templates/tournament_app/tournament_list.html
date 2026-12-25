@@ -1,0 +1,380 @@
+{% extends "base_app.html" %}
+
+{% block title %}Play Line | 大会一覧・検索{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ===== Page Heading ===== */
+  .page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .page-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .page-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-soft-border);
+    color: var(--primary-bright);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .page-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .page-lead {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  /* ===== Search Filter Card ===== */
+  .search-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .search-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .search-field label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .search-field input,
+  .search-field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  .search-field input:focus,
+  .search-field select:focus {
+    background: var(--surface);
+    border-color: var(--primary-bright);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  .search-actions {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    border: none;
+    background: var(--primary-bright);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+
+  .btn-secondary:hover {
+    background: #f1f5f9;
+    color: var(--text);
+  }
+
+  /* ===== Result Toolbar ===== */
+  .result-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .result-count {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .result-count strong {
+    color: var(--text);
+    font-size: 1.05rem;
+    margin: 0 2px;
+  }
+
+  .filter-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-soft-border);
+    color: var(--primary);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .error-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* ===== Pagination ===== */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .page-link,
+  .page-current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .page-link {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .page-link:hover {
+    background: var(--primary-soft);
+    border-color: #93c5fd;
+  }
+
+  .page-current {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-soft-border);
+  }
+
+  @media (max-width: 900px) {
+    .search-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .page-title {
+      font-size: 1.2rem;
+    }
+
+    .search-card {
+      padding: 16px;
+    }
+
+    .search-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .search-actions {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-title-row">
+      <span class="page-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </span>
+      <h1 class="page-title">大会一覧・検索</h1>
+    </div>
+    <p class="page-lead">大会名・対象ゲーム・開催日・開催状況で公開大会を絞り込めます。</p>
+  </div>
+
+  <!-- Search Form Card -->
+  <section class="search-card" aria-label="検索条件">
+    <form method="get" action="{% url 'tournament_app:tournament_list' %}">
+      <div class="search-grid">
+        <div class="search-field">
+          <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+          {{ form.title }}
+        </div>
+        <div class="search-field">
+          <label for="{{ form.game_title.id_for_label }}">{{ form.game_title.label }}</label>
+          {{ form.game_title }}
+        </div>
+        <div class="search-field">
+          <label for="{{ form.event_date.id_for_label }}">{{ form.event_date.label }}</label>
+          {{ form.event_date }}
+        </div>
+        <div class="search-field">
+          <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+          {{ form.status }}
+        </div>
+      </div>
+
+      <div class="search-actions">
+        <a class="btn-secondary" href="{% url 'tournament_app:tournament_list' %}">条件クリア</a>
+        <button type="submit" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>検索する</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  {% if form.errors %}
+    <div class="error-card" role="alert">
+      <ul class="error-list">
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+        {% for field in form %}
+          {% for error in field.errors %}
+            <li>{{ field.label }}: {{ error }}</li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  {% if result %}
+    <section class="section-block" aria-label="検索結果">
+      <div class="result-toolbar">
+        <p class="result-count">
+          全<strong>{{ result.total_count }}</strong>件（{{ result.page }} ページ目）
+        </p>
+        {% if form.title.value or form.game_title.value or form.event_date.value or form.status.value %}
+          <span class="filter-badge">絞り込み表示中</span>
+        {% endif %}
+      </div>
+
+      {% if result.items %}
+        <div class="tournament-grid">
+          {% for t in result.items %}
+            <!-- 詳細画面実装後に <a> タグへ変更し、大会詳細URLへリンク -->
+            <article class="tournament-card">
+              <div class="tournament-thumb {% cycle '' 'is-alt' %}" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                </svg>
+              </div>
+              <div class="tournament-body">
+                <span class="status-pill is-{{ t.status }}">{{ t.status_label }}</span>
+                <p class="tournament-name"><a href="{% url 'tournament_app:detail' t.id %}">{{ t.title }}</a></p>
+                <p class="tournament-meta">{{ t.game_title }}</p>
+                <p class="tournament-meta">{{ t.event_date|date:"Y/m/d (D) H:i" }}〜</p>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if result.has_prev or result.has_next %}
+          <nav class="pagination" aria-label="ページ切り替え">
+            {% if result.has_prev %}
+              <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ result.page|add:'-1' }}">‹ 前へ</a>
+            {% endif %}
+            <span class="page-current">{{ result.page }}</span>
+            {% if result.has_next %}
+              <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ result.page|add:'1' }}">次へ ›</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="empty-card">
+          <p>条件に一致する公開大会は見つかりませんでした。</p>
+          <a class="empty-action" href="{% url 'tournament_app:tournament_list' %}">条件をクリアしてすべて表示</a>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

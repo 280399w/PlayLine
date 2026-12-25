@@ -1,0 +1,24 @@
+<style>
+.org-hero{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:24px;background:var(--primary-soft);border:1px solid var(--primary-soft-border);border-radius:var(--radius-md)}
+.org-btn{background:var(--primary);color:#fff;padding:12px 20px;border-radius:8px;font-weight:700;text-decoration:none}
+.org-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:32px;margin:24px 0}
+.org-menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+.org-card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:0;color:var(--text);text-decoration:none;box-shadow:var(--shadow-sm)}
+.org-list{display:grid;gap:16px;align-content:start}.org-card small{display:block;color:var(--text-muted)}
+.org-ad{text-align:center;border:2px dashed var(--border);border-radius:var(--radius-md);padding:16px}
+</style>
+<section class="org-hero"><div><h1>主催者ダッシュボード</h1><p>新しい大会の立ち上げや、開催中大会の運営メニューへすぐにアクセスできます。</p></div>
+<a class="org-btn" href="/tournament/create/">＋ 大会を作成する</a></section>
+<div class="org-cols">
+<section><h2>開催する大会</h2><p><a href="/entry/mine/">すべて見る ›</a></p><div class="org-list">
+{% for t in organized %}<a class="org-card" href="{% url 'tournament_app:detail' t.pk %}"><small>{{ t.get_status_display }}</small><strong>{{ t.title }}</strong><small>{{ t.game_title }}　{{ t.event_date|date:"m/d（D）H:i" }}〜</small></a>
+{% empty %}<p>開催予定の大会はありません。</p>{% endfor %}</div></section>
+<section><h2>管理メニュー</h2><div class="org-menu">
+<a class="org-card" href="{% url 'entry_app:mine' %}"><strong>競技者管理</strong><small>参加登録確認・当日受付</small></a>
+<a class="org-card" href="{% url 'entry_app:mine' %}"><strong>トーナメント管理</strong><small>組み合わせ作成・進行管理</small></a>
+<a class="org-card" href="{% url 'entry_app:mine' %}"><strong>試合結果登録</strong><small>勝敗・スコア入力と確定</small></a>
+<a class="org-card" href="{% url 'notification_app:list' %}"><strong>お知らせ管理</strong><small>通知の確認</small></a>
+<a class="org-card" href="{% url 'billing_app:index' %}"><strong>料金プラン</strong><small>人数別・配信オプション</small></a>
+<a class="org-card" href="{% url 'billing_app:index' %}"><strong>契約・申込の管理</strong><small>契約状況・履歴の確認</small></a>
+</div></section></div>
+<p class="org-ad">スポンサー広告枠（表示例）　<a href="/billing/">広告非表示プラン</a></p>

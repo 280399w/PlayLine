@@ -1,0 +1,13 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<h1>参加大会一覧</h1>
+<ul>{% for e in entries %}<li><a href="{% url 'tournament_app:detail' e.tournament_id %}">{{ e.tournament.title }}</a>
+ {{ e.tournament.event_date|date:"Y/m/d H:i" }} ／ {{ e.tournament.get_status_display }}{% if e.status == "canceled" %}（参加キャンセル）{% endif %}</li>
+{% empty %}<li>参加予定の大会はありません。</li>{% endfor %}</ul>
+<h2>主催する大会</h2>
+<p><a href="{% url 'tournament_app:create' %}">大会を作成する</a></p>
+<ul>{% for t in organized %}<li><a href="{% url 'tournament_app:detail' t.pk %}">{{ t.title }}</a></li>
+{% empty %}<li>まだありません。</li>{% endfor %}</ul>
+</div>
+{% endblock %}

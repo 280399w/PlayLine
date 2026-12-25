@@ -1,0 +1,31 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+{% for m in messages %}<p role="alert">{{ m }}</p>{% endfor %}
+<h1>{{ t.title }}</h1>
+{% if user == t.organizer %}<p><a href="{% url 'tournament_app:edit' t.pk %}">大会を編集する</a></p>{% endif %}
+{% if user == t.organizer or mine %}<p><a href="{% url 'match_app:bracket' t.pk %}">対戦表を見る</a></p>{% endif %}
+<p><a href="{% url 'spectator_app:watch' t.pk %}">観戦する</a></p>
+<p>{{ t.game_title }} ／ {{ t.get_status_display }}</p>
+<p>開催：{{ t.event_date|date:"Y/m/d H:i" }}　会場：{{ t.venue }}</p>
+<p>受付：{{ t.entry_start_date|date:"Y/m/d H:i" }} 〜 {{ t.entry_end_date|date:"Y/m/d H:i" }}</p>
+<p>参加条件：{{ t.entry_conditions|linebreaksbr }}</p>
+<p>ルール：{{ t.rules|default:"なし"|linebreaksbr }}</p>
+<h2>参加者（{{ entries|length }}/{{ t.max_participants }}）</h2>
+<ul>{% for e in entries %}<li>{{ e.player.player_name }}
+{% if user == t.organizer %}（{{ e.is_checked_in|yesno:"受付済み,未受付" }}）
+<form method="post" action="{% url 'entry_app:correct_check_in' e.pk %}">{% csrf_token %}
+  <input type="hidden" name="version" value="{{ e.version }}">
+  <input type="hidden" name="value" value="{{ e.is_checked_in|yesno:'0,1' }}">
+  <input name="reason" required placeholder="修正理由">
+  <button>{{ e.is_checked_in|yesno:"未受付に戻す,受付済みにする" }}</button>
+</form>{% endif %}</li>{% endfor %}</ul>
+{% if mine %}<p>参加登録済みです。{% if mine.is_checked_in %}当日受付も完了しています。{% endif %}</p>
+<p>当日受付：{{ t.checkin_start_at|date:"m/d H:i" }} 〜 {{ t.checkin_end_at|date:"m/d H:i" }}</p>
+{% if not mine.is_checked_in %}<form method="post" action="{% url 'entry_app:check_in' mine.pk %}">{% csrf_token %}
+  <input type="hidden" name="version" value="{{ mine.version }}"><button>当日受付する</button></form>{% endif %}
+{% elif user.is_authenticated %}
+<form method="post" action="{% url 'entry_app:register' t.pk %}">{% csrf_token %}<button>参加登録する</button></form>
+{% else %}<p><a href="{% url 'login_app:login' %}">ログインして参加登録</a></p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+{% for m in messages %}<p role="alert">{{ m }}</p>{% endfor %}
+<h1>{{ t.title }} 対戦表</h1>
+<p><a href="{% url 'tournament_app:detail' t.pk %}">大会詳細へ</a> ／ {{ t.get_status_display }}</p>
+{% if organizer %}<form method="post">{% csrf_token %}
+  {% if not matches %}<button name="action" value="create">対戦表を作成（確定）</button>
+  {% elif t.status == "scheduled" %}<button name="action" value="open">大会を開始</button>
+  {% elif t.status == "running" %}<button name="action" value="close">大会を終了</button>{% endif %}
+</form>{% endif %}
+{% for match in matches %}
+<section>
+  <h2>ラウンド{{ match.round_number }} 第{{ match.match_number }}試合（{{ match.get_status_display }}）</h2>
+  <p>{% for p in match.participants.all|dictsort:"position_num" %}{{ p.player.player_name }} {{ p.score }}{% if not forloop.last %} - {% endif %}{% empty %}対戦者未定{% endfor %}</p>
+  {% if match.revision_reason and match.status == "revision_requested" %}<p>修正依頼：{{ match.revision_reason }}</p>{% endif %}
+  {% if t.status == "running" and match.status != "bye" and match.participants.all|length == 2 %}
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="match" value="{{ match.pk }}">
+    <input type="hidden" name="version" value="{{ match.version }}">
+    {% if match.status == "running" or organizer and match.status != "pending" %}
+      <input type="number" name="score1" min="0" placeholder="左の得点">
+      <input type="number" name="score2" min="0" placeholder="右の得点">{% endif %}
+    {% if match.status != "pending" and match.status != "running" %}<input name="reason" placeholder="理由">{% endif %}
+    {% if match.status == "pending" and organizer %}<button name="action" value="start">試合開始</button>{% endif %}
+    {% if match.status == "running" %}<button name="action" value="report">結果を報告</button>{% endif %}
+    {% if match.status == "approval_pending" %}<button name="action" value="approve">承認・確定</button>
+      <button name="action" value="reject">修正を依頼</button>{% endif %}
+    {% if organizer and match.status != "pending" and match.status != "running" and match.status != "canceled" %}
+      <label><input type="checkbox" name="confirm">訂正と同時に確定</label>
+      <button name="action" value="correct">結果を訂正</button>{% endif %}
+  </form>{% endif %}
+</section>
+{% empty %}<p>対戦表はまだありません。</p>{% endfor %}
+</div>
+{% endblock %}

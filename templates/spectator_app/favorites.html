@@ -1,0 +1,7 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<h1>お気に入り選手</h1>
+<ul>{% for f in favorites %}<li><a href="{% url 'spectator_app:player' f.player_id %}">{{ f.player.player_name }}</a></li>{% empty %}<li>まだ登録していません。</li>{% endfor %}</ul>
+</div>
+{% endblock %}

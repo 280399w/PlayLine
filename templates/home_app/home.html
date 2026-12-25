@@ -1,0 +1,1200 @@
+{% extends "base_app.html" %}
+
+{% block title %}Play Line | ホーム（{{ home.mode_label|default:"全体" }}）{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ===== Mode Tabs Bar ===== */
+  .mode-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mode-bar-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .mode-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 22px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition: color 0.15s ease;
+  }
+
+  .mode-tab:hover {
+    color: var(--primary);
+  }
+
+  .mode-tab.is-active {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .mode-tab.is-active::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--primary-bright);
+  }
+
+  /* ===== Hero Banner ===== */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    padding: 40px 42px;
+    color: #ffffff;
+    background:
+      radial-gradient(ellipse 60% 80% at 72% 45%, rgba(56, 189, 248, 0.25), transparent 70%),
+      linear-gradient(125deg, #04132e 0%, #0a2d6b 48%, #1e40af 100%);
+    box-shadow: 0 12px 28px rgba(10, 45, 107, 0.22);
+  }
+
+  .hero.is-spectator {
+    background:
+      radial-gradient(ellipse 55% 85% at 78% 40%, rgba(96, 165, 250, 0.35), transparent 68%),
+      linear-gradient(125deg, #061738 0%, #103a8c 50%, #2563eb 100%);
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(112deg, transparent 22%, rgba(96, 165, 250, 0.14) 29%, transparent 36%),
+      linear-gradient(100deg, transparent 44%, rgba(147, 197, 253, 0.15) 52%, transparent 60%),
+      linear-gradient(84deg, transparent 66%, rgba(96, 165, 250, 0.14) 74%, transparent 82%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: 5%;
+    bottom: -36px;
+    width: 50%;
+    height: 105%;
+    border: 1.5px solid rgba(147, 197, 253, 0.22);
+    border-radius: 180px 180px 0 0;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+  }
+
+  .hero-eyebrow {
+    margin: 0 0 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(219, 234, 254, 0.9);
+  }
+
+  .hero-title {
+    margin: 0 0 8px;
+    font-size: 2.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .hero-subtitle {
+    margin: 0 0 24px;
+    font-size: 0.98rem;
+    color: rgba(226, 232, 240, 0.95);
+    font-weight: 500;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 22px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(4, 19, 46, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .hero-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(4, 19, 46, 0.3);
+  }
+
+  /* ===== Quick Shortcuts (All Mode) ===== */
+  .shortcuts-section {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .shortcut-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-soft-border);
+    color: #1e3a8a;
+    font-size: 0.92rem;
+    font-weight: 700;
+    transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .shortcut-card:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    transform: translateY(-1px);
+  }
+
+  .shortcut-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-bright);
+  }
+
+  .shortcut-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* ===== Status Dot Heading ===== */
+  .live-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--primary-bright);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+  }
+
+  /* ===== Favorite Players (Spectator Mode) ===== */
+  .favorites-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .favorite-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .favorite-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .avatar-circle {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #ffffff;
+    background: #2563eb;
+  }
+
+  .avatar-circle.is-lg {
+    width: 60px;
+    height: 60px;
+    font-size: 1.4rem;
+    background: #93c5fd;
+    color: #1e3a8a;
+  }
+
+  .avatar-circle.is-red { background: #dc2626; }
+  .avatar-circle.is-green { background: #059669; }
+  .avatar-circle.is-purple { background: #7c3aed; }
+  .avatar-circle.is-orange { background: #ea580c; }
+
+  .favorite-name {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .favorite-id {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .follow-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-soft-border);
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* ===== Profile Card (Player Mode) ===== */
+  .profile-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .profile-banner:hover {
+    border-color: #93c5fd;
+    box-shadow: var(--shadow-md);
+  }
+
+  .profile-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .profile-name {
+    margin: 0 0 2px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .profile-id {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .profile-edit-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--primary-bright);
+    white-space: nowrap;
+  }
+
+  /* ===== Upcoming Match Card (Player Mode) ===== */
+  .match-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .match-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .match-time {
+    margin: 0 0 4px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .match-opponent {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .match-badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-soft-border);
+    white-space: nowrap;
+  }
+
+  /* ===== Action List Menu (Player & Organizer Modes) ===== */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .menu-grid.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .menu-item-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+
+  .menu-item-card:hover {
+    border-color: #93c5fd;
+    background: #f8fbff;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .menu-item-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .menu-item-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-soft-border);
+    color: var(--primary-bright);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .menu-item-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .menu-item-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .menu-item-desc {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* ===== Organizer Primary CTA Bar ===== */
+  .organizer-cta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border: 1px solid #bfdbfe;
+  }
+
+  .organizer-cta-text h1 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .organizer-cta-text p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #334155;
+  }
+
+  .btn-create-tournament {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 12px;
+    background: var(--primary-bright);
+    color: #ffffff;
+    font-size: 0.96rem;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .btn-create-tournament:hover {
+    background: var(--primary);
+    transform: translateY(-1px);
+  }
+
+  /* ===== Popular Clips Grid ===== */
+  .clips-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .clip-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+
+  .clip-card:hover {
+    border-color: #93c5fd;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .clip-thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #020617 0%, #0f172a 55%, #172554 100%);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+  }
+
+  .clip-thumb::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 18% 72%, rgba(29, 78, 216, 0.55) 0 18%, transparent 19%),
+      linear-gradient(90deg, transparent 10%, rgba(37, 99, 235, 0.45) 10% 24%, transparent 24% 32%, rgba(59, 130, 246, 0.45) 32% 48%, transparent 48% 58%, rgba(37, 99, 235, 0.5) 58% 74%, transparent 74% 80%, rgba(29, 78, 216, 0.4) 80% 92%, transparent 92%);
+    mask-image: linear-gradient(to bottom, transparent 30%, black 35%, black 88%, transparent 92%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 30%, black 35%, black 88%, transparent 92%);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .clip-brand-mark {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    z-index: 1;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.2;
+  }
+
+  .clip-brand-mark small {
+    display: block;
+    font-size: 0.55rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: rgba(191, 219, 254, 0.75);
+  }
+
+  .clip-play-btn {
+    position: relative;
+    z-index: 2;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(2, 6, 23, 0.45);
+  }
+
+  .clip-play-btn svg {
+    width: 20px;
+    height: 20px;
+    margin-left: 2px;
+  }
+
+  .clip-duration {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 2;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(2, 6, 23, 0.85);
+    color: #ffffff;
+  }
+
+  .clip-body {
+    padding: 13px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .clip-title {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .clip-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .clip-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  /* ===== Sponsor Bar ===== */
+  .sponsor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 18px 20px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .sponsor-bar a {
+    color: var(--primary-bright);
+    font-weight: 600;
+  }
+</style>
+{% endblock %}
+
+{% block header_sub %}
+  {% if allowed_modes %}
+    <nav class="mode-bar" aria-label="利用モード切替">
+      <div class="mode-bar-inner">
+        {% for key, label in allowed_modes.items %}
+          <a href="{% url 'home_app:home' %}?mode={{ key }}"
+             class="mode-tab {% if home and home.mode == key %}is-active{% endif %}"
+             {% if home and home.mode == key %}aria-current="page"{% endif %}>
+            {{ label }}
+          </a>
+        {% endfor %}
+      </div>
+    </nav>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if error_message %}
+    <div class="error-card" role="alert">
+      <p style="margin:0 0 12px;font-weight:700;">{{ error_message }}</p>
+      <a class="empty-action" href="{% url 'home_app:home' %}">ホームへ戻る</a>
+    </div>
+
+  {% elif home.mode == "spectator" %}
+    <!-- ==================== 観戦者向け画面 ==================== -->
+    <section class="hero is-spectator" aria-label="観戦者向けメインビジュアル">
+      <div class="hero-content">
+        <p class="hero-eyebrow">WATCH &amp; CHEER</p>
+        <h1 class="hero-title">大会を観戦して<br>もっと楽しもう！</h1>
+        <p class="hero-subtitle">注目大会のリアルタイム結果やお気に入り選手の活躍をチェック。</p>
+        <a class="hero-cta" href="{% url 'tournament_app:tournament_list' %}">公開大会を見る</a>
+      </div>
+    </section>
+
+    <!-- お気に入り選手 -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="color:#f59e0b;" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          お気に入り選手
+        </h2>
+        <a class="section-more" href="/spectator/">
+          編集
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      {% if home.favorites %}
+        <div class="favorites-grid">
+          {% for fav in home.favorites %}
+            <div class="favorite-card">
+              <div class="favorite-info">
+                <div class="avatar-circle is-{{ fav.avatar_color }}" aria-hidden="true">{{ fav.player_name|slice:":1" }}</div>
+                <div style="min-width:0;">
+                  <p class="favorite-name">{{ fav.player_name }}</p>
+                  <p class="favorite-id">ID: {{ fav.player_id }}</p>
+                </div>
+              </div>
+              <span class="follow-badge">★ フォロー中</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-card">
+          <p>お気に入り登録している選手はまだいません。</p>
+          <a class="empty-action" href="/spectator/">競技者一覧からお気に入り登録する</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 注目の大会 -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          注目の大会
+        </h2>
+        <a class="section-more" href="{% url 'tournament_app:tournament_list' %}">
+          すべて見る
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      {% if home.public_tournaments %}
+        <div class="tournament-grid">
+          {% for t in home.public_tournaments %}
+            <a class="tournament-card" href="{% url 'tournament_app:tournament_list' %}?title={{ t.title|urlencode }}">
+              <div class="tournament-thumb {% cycle '' 'is-alt' %}" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                </svg>
+              </div>
+              <div class="tournament-body">
+                <span class="status-pill is-{{ t.status }}">{{ t.status_label }}</span>
+                <p class="tournament-name">{{ t.title }}</p>
+                <p class="tournament-meta">{{ t.game_title }}</p>
+                <p class="tournament-meta">{{ t.event_date|date:"n/j (D) H:i" }}〜</p>
+              </div>
+              <span class="chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-card">
+          <p>現在公開されている注目の大会はありません。</p>
+          <a class="empty-action" href="{% url 'tournament_app:tournament_list' %}">大会一覧を見る</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 人気のクリップ -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
+          </svg>
+          人気のクリップ
+        </h2>
+        <a class="section-more" href="/video/">
+          すべて見る
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      <div class="clips-grid">
+        {% if home.popular_clips %}
+          {% for clip in home.popular_clips %}
+            <a class="clip-card" href="/video/">
+              <div class="clip-thumb">
+                <span class="clip-brand-mark">PLAY LINE<small>HIGHLIGHT CLIP</small></span>
+                <span class="clip-play-btn" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </span>
+                <span class="clip-duration">{{ clip.duration }}</span>
+              </div>
+              <div class="clip-body">
+                <p class="clip-title">{{ clip.title }}</p>
+                <div class="clip-meta">
+                  <span class="clip-tag">ハイライト</span>
+                  <span>{{ clip.game_title }}</span>
+                </div>
+              </div>
+            </a>
+          {% endfor %}
+        {% else %}
+          <!-- video_app 連携前の表示サンプル -->
+          <a class="clip-card" href="/video/">
+            <div class="clip-thumb">
+              <span class="clip-brand-mark">PLAY LINE<small>SAMPLE CLIP / 01</small></span>
+              <span class="clip-play-btn" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+              <span class="clip-duration">0:30</span>
+            </div>
+            <div class="clip-body">
+              <p class="clip-title">ACEで勝利！</p>
+              <div class="clip-meta">
+                <span class="clip-tag">VALORANT</span>
+                <span>ハイライト</span>
+              </div>
+            </div>
+          </a>
+          <a class="clip-card" href="/video/">
+            <div class="clip-thumb">
+              <span class="clip-brand-mark">PLAY LINE<small>SAMPLE CLIP / 02</small></span>
+              <span class="clip-play-btn" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+              <span class="clip-duration">0:28</span>
+            </div>
+            <div class="clip-body">
+              <p class="clip-title">神プレイ集</p>
+              <div class="clip-meta">
+                <span class="clip-tag">LoL</span>
+                <span>ハイライト</span>
+              </div>
+            </div>
+          </a>
+          <a class="clip-card" href="/video/">
+            <div class="clip-thumb">
+              <span class="clip-brand-mark">PLAY LINE<small>SAMPLE CLIP / 03</small></span>
+              <span class="clip-play-btn" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+              <span class="clip-duration">0:36</span>
+            </div>
+            <div class="clip-body">
+              <p class="clip-title">激熱の最終戦</p>
+              <div class="clip-meta">
+                <span class="clip-tag">スマブラ</span>
+                <span>ハイライト</span>
+              </div>
+            </div>
+          </a>
+        {% endif %}
+      </div>
+    </section>
+
+  {% elif home.mode == "player" %}
+    <!-- ==================== 競技者向け画面 ==================== -->
+    <a class="profile-banner" href="/user/edit/">
+      <div class="profile-main">
+        <div class="avatar-circle is-lg" aria-hidden="true">
+          {% if home.player_name %}
+            {{ home.player_name|slice:":1" }}
+          {% else %}
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>
+            </svg>
+          {% endif %}
+        </div>
+        <div>
+          <p class="profile-name">{{ home.player_name|default:"プレイヤー名未設定" }}</p>
+          <p class="profile-id">
+            {% if home.player_id %}ID: {{ home.player_id }}{% else %}プロフィール設定から登録できます{% endif %}
+          </p>
+        </div>
+      </div>
+      <span class="profile-edit-hint">
+        <span>プロフィール編集</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </span>
+    </a>
+
+    <!-- 参加予定の大会 -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          参加予定の大会
+        </h2>
+        <a class="section-more" href="{% url 'tournament_app:tournament_list' %}">
+          すべて見る
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      {% if home.my_entries %}
+        <div class="tournament-grid">
+          {% for item in home.my_entries %}
+            <a class="tournament-card" href="{% url 'tournament_app:tournament_list' %}?title={{ item.tournament.title|urlencode }}">
+              <div class="tournament-thumb {% cycle '' 'is-alt' %}" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                </svg>
+              </div>
+              <div class="tournament-body">
+                <span class="status-pill is-{{ item.tournament.status }}">
+                  {% if item.is_checked_in %}当日受付済み{% else %}{{ item.tournament.status_label }}{% endif %}
+                </span>
+                <p class="tournament-name">{{ item.tournament.title }}</p>
+                <p class="tournament-meta">{{ item.tournament.game_title }}</p>
+                <p class="tournament-meta">{{ item.tournament.event_date|date:"n/j (D) H:i" }}〜</p>
+              </div>
+              <span class="chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-card">
+          <p>現在参加登録している大会はありません。</p>
+          <a class="empty-action" href="{% url 'tournament_app:tournament_list' %}">公開大会を探す</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 試合予定 -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/>
+            <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/>
+          </svg>
+          試合予定
+        </h2>
+        <a class="section-more" href="/match/">
+          すべて見る
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      {% if home.upcoming_matches %}
+        <div class="match-list">
+          {% for m in home.upcoming_matches %}
+            <div class="match-card">
+              <div>
+                <p class="match-time">{{ m.scheduled_at|date:"n/j (D) H:i" }}〜</p>
+                <p class="match-opponent">vs {{ m.opponent_name }}</p>
+              </div>
+              <span class="match-badge">{{ m.status_label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-card">
+          <p>現在予定されている試合はありません。</p>
+          <a class="empty-action" href="/match/">試合・トーナメント画面を確認</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 競技者メニュー -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">競技者メニュー</h2>
+      </div>
+      <div class="menu-grid is-three">
+        <a class="menu-item-card" href="/match/">
+          <div class="menu-item-left">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            </span>
+            <div>
+              <p class="menu-item-title">試合結果</p>
+              <p class="menu-item-desc">過去の戦績・スコアを確認</p>
+            </div>
+          </div>
+          <span class="chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </a>
+
+        <a class="menu-item-card" href="/match/">
+          <div class="menu-item-left">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+              </svg>
+            </span>
+            <div>
+              <p class="menu-item-title">トーナメント表</p>
+              <p class="menu-item-desc">対戦カードと進行状況</p>
+            </div>
+          </div>
+          <span class="chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </a>
+
+        <a class="menu-item-card" href="/notification/">
+          <div class="menu-item-left">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+              </svg>
+            </span>
+            <div>
+              <p class="menu-item-title">大会設定・通知</p>
+              <p class="menu-item-desc">お知らせ・リマインダー設定</p>
+            </div>
+          </div>
+          <span class="chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </a>
+      </div>
+    </section>
+
+  {% elif home.mode == "organizer" %}
+    {% include "home_app/organizer.html" %}
+
+  {% else %}
+    <!-- ==================== システム全体の画面 ==================== -->
+    <section class="hero" aria-label="メインビジュアル">
+      <div class="hero-content">
+        <p class="hero-eyebrow">YOUR NEXT MATCH STARTS HERE</p>
+        <h1 class="hero-title">Play Line</h1>
+        <p class="hero-subtitle">— ゲーム大会を、もっと身近に —</p>
+        <a class="hero-cta" href="{% url 'tournament_app:tournament_list' %}">大会を探す</a>
+      </div>
+    </section>
+
+    <nav class="shortcuts-section" aria-label="主要メニュー">
+      <a class="shortcut-card" href="{% url 'tournament_app:tournament_list' %}">
+        <span class="shortcut-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+        </span>
+        <span>大会一覧</span>
+      </a>
+
+      <a class="shortcut-card" href="/video/">
+        <span class="shortcut-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>動画・クリップ</span>
+      </a>
+
+      <a class="shortcut-card" href="/spectator/">
+        <span class="shortcut-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </span>
+        <span>選手一覧</span>
+      </a>
+    </nav>
+
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          今後の大会
+        </h2>
+        <a class="section-more" href="{% url 'tournament_app:tournament_list' %}">
+          すべて見る
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      {% if home.public_tournaments %}
+        <div class="tournament-grid">
+          {% for t in home.public_tournaments %}
+            <a class="tournament-card" href="{% url 'tournament_app:tournament_list' %}?title={{ t.title|urlencode }}">
+              <div class="tournament-thumb {% cycle '' 'is-alt' %}" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                </svg>
+              </div>
+              <div class="tournament-body">
+                <span class="status-pill is-{{ t.status }}">{{ t.status_label }}</span>
+                <p class="tournament-name">{{ t.title }}</p>
+                <p class="tournament-meta">{{ t.game_title }}</p>
+                <p class="tournament-meta">{{ t.event_date|date:"n/j (D) H:i" }}〜</p>
+              </div>
+              <span class="chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-card">
+          <p>現在公開されている大会はありません。</p>
+          <a class="empty-action" href="{% url 'tournament_app:tournament_list' %}">大会一覧を見る</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
+          </svg>
+          人気のクリップ
+        </h2>
+        <a class="section-more" href="/video/">
+          すべて見る
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      <div class="clips-grid">
+        {% if home.popular_clips %}
+          {% for clip in home.popular_clips %}
+            <a class="clip-card" href="/video/">
+              <div class="clip-thumb">
+                <span class="clip-brand-mark">PLAY LINE<small>HIGHLIGHT CLIP</small></span>
+                <span class="clip-play-btn" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </span>
+                <span class="clip-duration">{{ clip.duration }}</span>
+              </div>
+              <div class="clip-body">
+                <p class="clip-title">{{ clip.title }}</p>
+                <div class="clip-meta">
+                  <span class="clip-tag">ハイライト</span>
+                  <span>{{ clip.game_title }}</span>
+                </div>
+              </div>
+            </a>
+          {% endfor %}
+        {% else %}
+          <a class="clip-card" href="/video/">
+            <div class="clip-thumb">
+              <span class="clip-brand-mark">PLAY LINE<small>SAMPLE CLIP / 01</small></span>
+              <span class="clip-play-btn" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+              <span class="clip-duration">0:30</span>
+            </div>
+            <div class="clip-body">
+              <p class="clip-title">神エイム連発！</p>
+              <div class="clip-meta">
+                <span class="clip-tag">VALORANT</span>
+                <span>ハイライト</span>
+              </div>
+            </div>
+          </a>
+          <a class="clip-card" href="/video/">
+            <div class="clip-thumb">
+              <span class="clip-brand-mark">PLAY LINE<small>SAMPLE CLIP / 02</small></span>
+              <span class="clip-play-btn" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+              <span class="clip-duration">0:45</span>
+            </div>
+            <div class="clip-body">
+              <p class="clip-title">チーム連携の瞬間</p>
+              <div class="clip-meta">
+                <span class="clip-tag">LoL</span>
+                <span>ハイライト</span>
+              </div>
+            </div>
+          </a>
+          <a class="clip-card" href="/video/">
+            <div class="clip-thumb">
+              <span class="clip-brand-mark">PLAY LINE<small>SAMPLE CLIP / 03</small></span>
+              <span class="clip-play-btn" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+              <span class="clip-duration">0:24</span>
+            </div>
+            <div class="clip-body">
+              <p class="clip-title">勝利への一手</p>
+              <div class="clip-meta">
+                <span class="clip-tag">スマブラ</span>
+                <span>ハイライト</span>
+              </div>
+            </div>
+          </a>
+        {% endif %}
+      </div>
+    </section>
+
+    <aside class="sponsor-bar" aria-label="広告枠">
+      <span>スポンサー広告枠（表示例）</span>
+      <a href="/billing/">広告非表示プラン</a>
+    </aside>
+  {% endif %}
+{% endblock %}
+
+{% block footer_meta %}
+  {% if home.player_name %}ログイン中: {{ home.player_name }}{% else %}Play Line{% endif %}
+{% endblock %}

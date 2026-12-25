@@ -1,17 +1,38 @@
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
-from django.middleware.csrf import get_token
-from django.urls import reverse
+from django.shortcuts import render
+
+from tournament_app.models import Tournament
+from .selectors import ALLOWED_MODES, get_home
 
 
 @login_required
 def home_view(request: HttpRequest) -> HttpResponse:
-    token = get_token(request)
-    logout_url = reverse('login_app:logout')
-    return HttpResponse(
-        f'<p>ログイン中: {request.user.email}</p>'
-        f'<form method="post" action="{logout_url}">'
-        f'<input type="hidden" name="csrfmiddlewaretoken" value="{token}">'
-        f'<button type="submit">ログアウト</button>'
-        f'</form>'
+    """ログイン後のホーム画面（M-03）。"""
+    mode = request.GET.get("mode")
+    try:
+        home_data = get_home(request.user, mode=mode)
+    except ValidationError as exc:
+        return render(
+            request,
+            "home_app/home.html",
+            {
+                "error_message": exc.messages[0],
+                "allowed_modes": ALLOWED_MODES,
+            },
+            status=400,
+        )
+
+    return render(
+        request,
+        "home_app/home.html",
+        {
+            "home": home_data,
+            "organized": Tournament.objects.filter(
+                organizer=request.user, status__in=["scheduled", "running"]
+            ).order_by("event_date")[:3],
+            "allowed_modes": ALLOWED_MODES,
+        },
+        status=200,
     )

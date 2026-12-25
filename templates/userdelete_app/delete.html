@@ -1,0 +1,10 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<h1>退会</h1>
+<p>退会するとログインできなくなります。大会や試合の履歴は残ります。</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post">{% csrf_token %}<label>パスワード <input type="password" name="password" required></label><button>退会する</button></form>
+<p><a href="{% url 'edit_user_information_app:profile' %}">戻る</a></p>
+</div>
+{% endblock %}

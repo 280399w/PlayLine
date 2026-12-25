@@ -1,0 +1,8 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<h1>選手一覧</h1>
+<form><input name="q" value="{{ q }}" maxlength="50" placeholder="選手名"><button>検索</button></form>
+<ul>{% for p in players %}<li><a href="{% url 'spectator_app:player' p.pk %}">{{ p.player_name }}</a>（ID {{ p.pk }}）</li>{% empty %}<li>該当する選手はいません。</li>{% endfor %}</ul>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<h1>短尺動画</h1>
+<p><a href="?">すべて</a> <a href="?genre=highlight">ハイライト</a> <a href="?genre=guide">ガイド</a> <a href="?genre=profile">プロフィール</a></p>
+<ul>{% for v in page %}<li><a href="{% url 'video_app:detail' v.pk %}">{{ v.title }}</a>（{{ v.duration_seconds }}秒）</li>{% empty %}<li>動画はありません。</li>{% endfor %}</ul>
+{% if page.has_previous %}<a href="?genre={{ genre|urlencode }}&page={{ page.previous_page_number }}">前へ</a>{% endif %}
+{% if page.has_next %}<a href="?genre={{ genre|urlencode }}&page={{ page.next_page_number }}">次へ</a>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+{% for m in messages %}<p role="alert">{{ m }}</p>{% endfor %}
+<h1>料金プラン</h1>
+{% if quote %}<h2>見積：{{ quote.total_yen }}円（15分間有効）</h2>
+<ul>{% for p in quote.snapshot.plans %}<li>{{ p.name }} {{ p.price }}円</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}<input type="hidden" name="quote" value="{{ quote.pk }}"><button name="action" value="apply">この内容で申し込む</button></form>{% endif %}
+<form method="post">{% csrf_token %}
+<p>対象の大会（月額プランの場合は「なし」）<select name="tournament"><option value="">なし</option>{% for t in tournaments %}<option value="{{ t.pk }}">{{ t.title }}</option>{% endfor %}</select></p>
+{% for p in plans %}<p><label><input type="checkbox" name="plan" value="{{ p.pk }}">{{ p.name }}（{{ p.get_plan_type_display }}）{{ p.price }}円</label></p>{% empty %}<p>プランは未登録です。</p>{% endfor %}
+<button name="action" value="quote">見積もる</button></form>
+<h2>契約一覧</h2>
+<ul>{% for c in contracts %}<li>{{ c.plan.name }} {{ c.price }}円／{{ c.get_payment_status_display }}
+{% if mock and c.payment_status == "unpaid" %}<form method="post">{% csrf_token %}<input type="hidden" name="key" value="{{ c.application_key }}"><button name="action" value="pay">模擬決済する</button></form>{% endif %}</li>{% empty %}<li>契約はありません。</li>{% endfor %}</ul>
+</div>
+{% endblock %}

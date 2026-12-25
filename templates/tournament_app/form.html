@@ -1,0 +1,26 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<p><a href="/?mode=organizer">‹ 主催者ダッシュボードに戻る</a></p>
+<h1>{% if version %}大会編集{% else %}大会作成{% endif %}</h1>
+<p id="steps"><strong data-s="1">1. 基本設定</strong> ── <span data-s="2">2. 詳細・公開設定</span></p>
+<form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+{% if version %}<input type="hidden" name="version" value="{{ version }}">{% endif %}
+<div class="step grid">{% for f in form %}{% if forloop.counter <= 11 %}<div{% if forloop.counter <= 3 %} class="wide"{% endif %}>{{ f.label_tag }}{{ f }}{{ f.errors }}</div>{% endif %}{% endfor %}
+<p class="wide"><button type="button" id="next">次へ：詳細・公開設定 →</button></p></div>
+<div class="step">{% for f in form %}{% if forloop.counter > 11 %}<div>{{ f.label_tag }} {{ f }}{{ f.errors }}</div>{% endif %}{% endfor %}
+<p>定員16人まで無料です。有料オプションや17人以上の場合はプラン契約へ進んでください。</p>
+<button type="button" id="back">戻る</button><button>保存する</button>
+{% if not version %}<button name="next" value="billing">作成してプラン契約へ進む</button>{% endif %}</div>
+</form></div>
+<style>.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.grid .wide{grid-column:1/-1}.grid[hidden]{display:none}</style>
+<script>
+(function(){
+  var steps=document.querySelectorAll('.step'),marks=document.querySelectorAll('#steps [data-s]');
+  function show(n){steps.forEach(function(e,i){e.hidden=i!==n});marks.forEach(function(e,i){e.style.fontWeight=i===n?'700':'400'})}
+  document.getElementById('next').onclick=function(){show(1)};
+  document.getElementById('back').onclick=function(){show(0)};
+  if(!document.querySelector('.errorlist'))show(0);
+})();
+</script>
+{% endblock %}

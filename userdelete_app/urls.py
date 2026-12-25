@@ -1,3 +1,7 @@
 from django.urls import path
 
-urlpatterns = []
+from . import views
+
+app_name = "userdelete_app"
+
+urlpatterns = [path("", views.delete_view, name="delete")]

@@ -1,0 +1,7 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<h1>お知らせ</h1>
+<ul>{% for n in items %}<li>{{ n.content }}（{{ n.sent_at|date:"Y/m/d H:i"|default:"未送信" }}）</li>{% empty %}<li>お知らせはありません。</li>{% endfor %}</ul>
+</div>
+{% endblock %}

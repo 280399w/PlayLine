@@ -1,0 +1,18 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+{% for m in messages %}<p role="alert">{{ m }}</p>{% endfor %}
+<h1>{{ t.title }} 観戦</h1>
+<p><a href="{% url 'tournament_app:detail' t.pk %}">大会詳細へ</a></p>
+{% for match in matches %}<section>
+<h2>ラウンド{{ match.round_number }} 第{{ match.match_number }}試合（{{ match.get_status_display }}）</h2>
+<p>{% for p in match.participants.all %}<a href="{% url 'spectator_app:player' p.player_id %}">{{ p.player.player_name }}</a> {{ p.score }}　{% empty %}対戦者未定{% endfor %}</p>
+<p>{{ match.get_stream_status_display }}{% if match.stream_url %} <a href="{{ match.stream_url }}" target="_blank" rel="noopener noreferrer">配信を開く</a>{% endif %}</p>
+{% if organizer %}<form method="post">{% csrf_token %}
+<input type="hidden" name="match" value="{{ match.pk }}"><input type="hidden" name="version" value="{{ match.version }}">
+<input type="url" name="stream_url" maxlength="500" value="{{ match.stream_url|default:'' }}" placeholder="https://">
+<select name="stream_status"><option value="offline">配信前</option><option value="live" {% if match.stream_status == "live" %}selected{% endif %}>配信中</option><option value="ended" {% if match.stream_status == "ended" %}selected{% endif %}>配信終了</option></select>
+<button>配信情報を更新</button></form>{% endif %}
+</section>{% empty %}<p>試合はまだありません。</p>{% endfor %}
+</div>
+{% endblock %}

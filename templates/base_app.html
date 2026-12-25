@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Play Line{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-soft-border: #dbeafe;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --max-w: 1040px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* ===== Header ===== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .brand svg {
+      width: 26px;
+      height: 26px;
+      color: #1e293b;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-text-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .header-text-link:hover {
+      background: var(--primary-soft);
+    }
+
+    .logout-form {
+      display: inline-flex;
+      margin: 0;
+    }
+
+    .logout-btn {
+      background: none;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .logout-btn:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #334155;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #f1f5f9;
+      color: var(--primary);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* ===== Mobile Drawer Menu ===== */
+    .mobile-drawer {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .drawer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .drawer-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+    }
+
+    /* ===== Main Layout ===== */
+    .main-container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* ===== Common Section Header ===== */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .section-title svg {
+      width: 20px;
+      height: 20px;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .section-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-bright);
+      white-space: nowrap;
+    }
+
+    .section-more:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== Shared Tournament Card ===== */
+    .tournament-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .tournament-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    a.tournament-card:hover {
+      border-color: #93c5fd;
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .tournament-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(96, 165, 250, 0.55), transparent 55%),
+        linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    }
+
+    .tournament-thumb.is-alt {
+      background:
+        radial-gradient(circle at 75% 25%, rgba(167, 139, 250, 0.5), transparent 55%),
+        linear-gradient(135deg, #1e1b4b 0%, #2563eb 100%);
+    }
+
+    .tournament-thumb svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .tournament-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .status-pill {
+      align-self: flex-start;
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-soft-border);
+    }
+
+    .status-pill.is-running {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .status-pill.is-finished {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .status-pill.is-canceled {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .tournament-name {
+      margin: 2px 0 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tournament-meta {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chevron {
+      color: var(--primary-bright);
+      flex-shrink: 0;
+      display: inline-flex;
+    }
+
+    .chevron svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ===== Shared Empty / Error State ===== */
+    .empty-card {
+      padding: 28px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .empty-card p {
+      margin: 0 0 12px;
+    }
+
+    .empty-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .empty-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .empty-action:hover {
+      background: #dbeafe;
+    }
+
+    .error-card {
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.9rem;
+    }
+
+    /* ===== Footer ===== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px 20px;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .footer-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== Mobile Bottom Nav ===== */
+    .bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 72px;
+      }
+
+      .header-inner {
+        height: 56px;
+        padding: 0 16px;
+      }
+
+      .header-text-link,
+      .logout-form,
+      .header-settings-link {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .main-container {
+        padding: 16px 14px 28px;
+        gap: 18px;
+      }
+
+      .tournament-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .tournament-card {
+        padding: 12px;
+        gap: 12px;
+        box-shadow: none;
+      }
+
+      .tournament-thumb {
+        width: 56px;
+        height: 56px;
+      }
+
+      .site-footer {
+        display: none;
+      }
+
+      .bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+      }
+
+      .bottom-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 4px 0;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+
+      .bottom-nav-item svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .bottom-nav-item.is-active {
+        color: var(--primary-bright);
+        font-weight: 700;
+      }
+    }
+  
+    .pl-page{max-width:720px;margin:0 auto;padding:8px 0 32px}
+    .pl-page h1{font-size:1.5rem;margin:8px 0 16px}
+    .pl-page h2{font-size:1.1rem;margin:20px 0 8px}
+    .pl-page p,.pl-page ul{margin:0 0 12px}
+    .pl-page a{color:var(--primary)}
+    .pl-page form,.pl-page section,.pl-page ul>li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+    .pl-page ul{list-style:none;padding:0}
+    .pl-page section form,.pl-page li form{border:0;box-shadow:none;padding:8px 0 0;margin:0}
+    .pl-page label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+    .pl-page input:not([type=checkbox]):not([type=hidden]),.pl-page select,.pl-page textarea{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;margin-bottom:8px}
+    .pl-page input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+    .pl-page button{min-height:44px;padding:10px 22px;margin:4px 8px 4px 0;border:0;border-radius:8px;background:var(--primary);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+    .pl-page button:hover{background:var(--primary-bright)}
+    .pl-page [role=alert],.pl-page .errorlist{color:#b91c1c}
+  
+    .gear{position:relative}.gear summary{list-style:none;cursor:pointer}.gear summary::-webkit-details-marker{display:none}
+    .gear nav{position:absolute;right:0;top:110%;z-index:50;min-width:180px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-md);padding:6px}
+    .gear nav a{display:block;padding:10px 12px;color:var(--text);text-decoration:none}
+    .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:40;display:flex;width:min(430px,94%);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
+    .bottom-nav a{flex:1;text-align:center;padding:14px 0;font-size:.8rem;font-weight:700;color:var(--text-muted);text-decoration:none}
+    .bottom-nav a:hover{color:var(--primary)}
+    body{padding-bottom:80px}
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'home_app:home' %}">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6.5 6h11A4.5 4.5 0 0 1 22 10.5v2.3a4.2 4.2 0 0 1-7.45 2.65L13 13.5h-2l-1.55 1.95A4.2 4.2 0 0 1 2 12.8v-2.3A4.5 4.5 0 0 1 6.5 6Zm1 3v1.5H6V12h1.5v1.5H9V12h1.5v-1.5H9V9H7.5Zm8.25 1.25a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2.5-1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>
+        </svg>
+        <span>Play Line</span>
+      </a>
+
+      <div class="header-actions">
+        {% if request.user.is_authenticated %}
+          <a class="header-text-link" href="/billing/">料金プラン</a>
+          <a class="icon-btn" href="/notification/" aria-label="通知">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </a>
+          <details class="gear"><summary class="icon-btn header-settings-link" aria-label="メニュー">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+          </summary><nav><a href="{% url 'edit_user_information_app:profile' %}">マイページ</a><a href="{% url 'entry_app:mine' %}">参加大会一覧</a><a href="{% url 'spectator_app:favorites' %}">お気に入り</a><a href="{% url 'notification_app:list' %}">お知らせ</a><a href="{% url 'billing_app:index' %}">契約・料金</a></nav></details>
+          <form method="post" action="{% url 'login_app:logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">ログアウト</button>
+          </form>
+        {% else %}
+          <a class="header-text-link" href="{% url 'login_app:login' %}">ログイン</a>
+          <a class="header-text-link" href="/billing/">料金プラン</a>
+        {% endif %}
+
+        <button type="button" class="icon-btn menu-toggle" id="menuToggleBtn" aria-label="メニューを開く" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    {% block header_sub %}{% endblock %}
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <ul class="drawer-list">
+        <li><a class="drawer-link" href="{% url 'home_app:home' %}"><span>ホーム</span><span>›</span></a></li>
+        <li><a class="drawer-link" href="{% url 'tournament_app:tournament_list' %}"><span>大会一覧・検索</span><span>›</span></a></li>
+        <li><a class="drawer-link" href="{% url 'spectator_app:players' %}"><span>選手一覧</span><span>›</span></a></li>
+        <li><a class="drawer-link" href="{% url 'video_app:list' %}"><span>短尺動画</span><span>›</span></a></li>
+        {% if user.is_authenticated %}<li><a class="drawer-link" href="{% url 'billing_app:index' %}"><span>料金プラン</span><span>›</span></a></li>{% endif %}
+        {% if user.is_authenticated %}<li><a class="drawer-link" href="{% url 'spectator_app:favorites' %}"><span>お気に入り選手</span><span>›</span></a></li>{% endif %}
+        {% if user.is_authenticated %}<li><a class="drawer-link" href="{% url 'entry_app:mine' %}"><span>参加大会一覧</span><span>›</span></a></li>{% endif %}
+        <li><a class="drawer-link" href="/video/"><span>動画・クリップ</span><span>›</span></a></li>
+        <li><a class="drawer-link" href="/spectator/"><span>競技者一覧</span><span>›</span></a></li>
+        <li><a class="drawer-link" href="/billing/"><span>料金プラン</span><span>›</span></a></li>
+        <li><a class="drawer-link" href="/user/edit/"><span>プロフィール編集</span><span>›</span></a></li>
+        {% if request.user.is_authenticated %}
+          <li>
+            <form method="post" action="{% url 'login_app:logout' %}" style="margin:0;">
+              {% csrf_token %}
+              <button type="submit" class="drawer-link" style="width:100%;border:none;color:#dc2626;">
+                <span>ログアウト</span><span>→</span>
+              </button>
+            </form>
+          </li>
+        {% else %}
+          <li><a class="drawer-link" href="{% url 'login_app:login' %}"><span>ログイン</span><span>→</span></a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <main class="main-container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Play Line — ゲーム大会を、もっと身近に。</span>
+      <span>{% block footer_meta %}Play Line{% endblock %}</span>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="ボトムナビゲーション">
+    <a class="bottom-nav-item {% if request.resolver_match.namespace == 'home_app' %}is-active{% endif %}"
+       href="{% url 'home_app:home' %}"
+       {% if request.resolver_match.namespace == 'home_app' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 3.2 3 10.5v9.8a1 1 0 0 0 1 1h5.5v-6.5h5v6.5H20a1 1 0 0 0 1-1v-9.8L12 3.2Z"/>
+      </svg>
+      <span>ホーム</span>
+    </a>
+    <a class="bottom-nav-item {% if request.resolver_match.namespace == 'tournament_app' %}is-active{% endif %}"
+       href="{% url 'tournament_app:tournament_list' %}"
+       {% if request.resolver_match.namespace == 'tournament_app' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+        <path d="M4 22h16"/>
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+      </svg>
+      <span>大会</span>
+    </a>
+    <a class="bottom-nav-item" href="/video/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
+      </svg>
+      <span>動画</span>
+    </a>
+    <a class="bottom-nav-item" href="/user/edit/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20a8 8 0 0 1 16 0"/>
+      </svg>
+      <span>マイページ</span>
+    </a>
+  </nav>
+
+  <script>
+    const menuToggle = document.getElementById("menuToggleBtn");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    if (menuToggle && mobileDrawer) {
+      menuToggle.addEventListener("click", () => {
+        const isOpen = mobileDrawer.classList.toggle("is-open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+{% if user.is_authenticated %}<nav class="bottom-nav" aria-label="主要メニュー"><a href="{% url 'home_app:home' %}">ホーム</a><a href="{% url 'tournament_app:tournament_list' %}">大会</a><a href="{% url 'video_app:list' %}">動画</a><a href="{% url 'edit_user_information_app:profile' %}">マイページ</a></nav>{% endif %}
+</body>
+</html>

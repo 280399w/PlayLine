@@ -1,0 +1,12 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<h1>{{ player.player_name }}（ID {{ player.pk }}）</h1>
+<p>{{ player.profile|default:""|linebreaksbr }}</p>
+{% if user.is_authenticated %}<form method="post" action="{% url 'spectator_app:favorite' player.pk %}">{% csrf_token %}
+<button name="action" value="{{ favorite|yesno:'remove,add' }}">{{ favorite|yesno:"お気に入り解除,お気に入り登録" }}</button></form>{% endif %}
+<h2>対戦履歴</h2>
+<form><select name="rival"><option value="">すべての相手</option>{% for r in rivals %}<option value="{{ r.pk }}" {% if rival == r.pk|stringformat:"d" %}selected{% endif %}>{{ r.player_name }}（ID {{ r.pk }}）</option>{% endfor %}</select><button>絞り込む</button></form>
+<ul>{% for m in matches %}<li>{{ m.bracket.tournament.title }}：{% for p in m.participants.all %}{{ p.player.player_name }} {{ p.score }}{% if not forloop.last %} - {% endif %}{% endfor %}</li>{% empty %}<li>対戦履歴はありません。</li>{% endfor %}</ul>
+</div>
+{% endblock %}

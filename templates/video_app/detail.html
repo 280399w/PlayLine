@@ -1,0 +1,8 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<h1>{{ video.title }}</h1>
+<video controls playsinline style="max-width:100%" src="{% url 'video_app:content' video.pk %}"></video>
+<p><a href="{% url 'video_app:list' %}">一覧へ</a></p>
+</div>
+{% endblock %}
