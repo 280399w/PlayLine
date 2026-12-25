@@ -16,6 +16,11 @@ def billing_view(request):
     mock = getattr(settings, "BILLING_MOCK_ENABLED", False)
     if request.method == "POST":
         data = request.POST
+        if data.get("action") == "cancel":
+            UserSubscription.objects.filter(user=request.user, status="active").update(
+                cancel_at_period_end=True)
+            messages.success(request, "解約を受け付けました。期限までは利用できます。")
+            return redirect(f"{request.path}?tab=monthly")
         try:
             if data.get("action") == "quote":
                 quote = create_quote(user=request.user, plan_ids=data.getlist("plan"),
@@ -40,6 +45,9 @@ def billing_view(request):
                  .select_related("plan", "tournament")]
     return render(request, "billing_app/index.html", {
         "plans": Plan.objects.filter(is_active=True).order_by("plan_type", "price"),
-        "tournaments": Tournament.objects.filter(organizer=request.user,
-                                                 event_end_date__gt=timezone.now()),
+        "tournaments": Tournament.objects.filter(organizer=request.user, status="scheduled",
+                                                 event_date__gt=timezone.now()).order_by("event_date"),
+        "tab": request.GET.get("tab", "tournament"),
+        "sub": UserSubscription.objects.filter(user=request.user, status="active",
+                                               expires_at__gt=timezone.now()).first(),
         "quote": quote, "contracts": contracts, "mock": mock})

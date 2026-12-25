@@ -1,0 +1,7 @@
+{% extends "base_app.html" %}
+{% block content %}
+<div class="pl-page">
+<h1>保存した動画</h1>
+<ul>{% for v in videos %}<li><a href="{% url 'video_app:detail' v.pk %}">{{ v.title }}</a>（{{ v.duration_seconds }}秒）</li>{% empty %}<li>保存した動画はありません。</li>{% endfor %}</ul>
+</div>
+{% endblock %}

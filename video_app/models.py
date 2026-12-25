@@ -1,3 +1,4 @@
+from django.conf import settings
 """短尺動画アプリのデータモデル。"""
 
 from django.db import models
@@ -47,3 +48,17 @@ class Video(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+class SavedVideo(models.Model):
+    """利用者が保存した動画（いいね）。"""
+
+    id = models.AutoField(primary_key=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="saved_videos")
+    video = models.ForeignKey(Video, on_delete=models.CASCADE, related_name="saves")
+    saved_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "saved_videos"
+        constraints = [models.UniqueConstraint(fields=["user", "video"],
+                                               name="saved_video_unique")]

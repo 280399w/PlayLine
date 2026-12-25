@@ -518,7 +518,7 @@
       }
     }
   
-    .pl-page{max-width:720px;margin:0 auto;padding:8px 0 32px}
+    .pl-page{width:100%;box-sizing:border-box;max-width:720px;padding-left:16px!important;padding-right:16px!important;margin:0 auto;padding:8px 0 32px}
     .pl-page h1{font-size:1.5rem;margin:8px 0 16px}
     .pl-page h2{font-size:1.1rem;margin:20px 0 8px}
     .pl-page p,.pl-page ul{margin:0 0 12px}
@@ -527,7 +527,7 @@
     .pl-page ul{list-style:none;padding:0}
     .pl-page section form,.pl-page li form{border:0;box-shadow:none;padding:8px 0 0;margin:0}
     .pl-page label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
-    .pl-page input:not([type=checkbox]):not([type=hidden]),.pl-page select,.pl-page textarea{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;margin-bottom:8px}
+    .pl-page input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.pl-page select,.pl-page textarea{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;margin-bottom:8px}
     .pl-page input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
     .pl-page button{min-height:44px;padding:10px 22px;margin:4px 8px 4px 0;border:0;border-radius:8px;background:var(--primary);color:#fff;font:inherit;font-weight:700;cursor:pointer}
     .pl-page button:hover{background:var(--primary-bright)}
@@ -540,6 +540,14 @@
     .bottom-nav a{flex:1;text-align:center;padding:14px 0;font-size:.8rem;font-weight:700;color:var(--text-muted);text-decoration:none}
     .bottom-nav a:hover{color:var(--primary)}
     body{padding-bottom:80px}
+  
+    .my-link{border:1px solid var(--border);border-radius:8px;padding:6px 12px}
+    .bottom-nav{display:none}body{padding-bottom:0}
+    @media(max-width:720px){.bottom-nav{display:flex;bottom:0;width:100%;border-radius:0}body{padding-bottom:72px}.header-actions a.header-text-link:not(.my-link),.logout-form{display:none}}
+  
+    .site-tabs{display:flex;justify-content:center;gap:clamp(12px,4vw,48px);border-top:1px solid var(--border)}
+    .site-tabs a{padding:10px 4px;font-size:.85rem;font-weight:700;color:var(--text-muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+    .site-tabs a.is-active,.site-tabs a:hover{color:var(--primary);border-bottom-color:var(--primary)}
   </style>
   {% block extra_css %}{% endblock %}
 </head>
@@ -555,6 +563,7 @@
 
       <div class="header-actions">
         {% if request.user.is_authenticated %}
+          <a class="header-text-link" href="/tournament/">大会を探す</a>
           <a class="header-text-link" href="/billing/">料金プラン</a>
           <a class="icon-btn" href="/notification/" aria-label="通知">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -562,12 +571,7 @@
               <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
           </a>
-          <details class="gear"><summary class="icon-btn header-settings-link" aria-label="メニュー">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
-            </svg>
-          </summary><nav><a href="{% url 'edit_user_information_app:profile' %}">マイページ</a><a href="{% url 'entry_app:mine' %}">参加大会一覧</a><a href="{% url 'spectator_app:favorites' %}">お気に入り</a><a href="{% url 'notification_app:list' %}">お知らせ</a><a href="{% url 'billing_app:index' %}">契約・料金</a></nav></details>
+          <a class="header-text-link my-link" href="{% url 'edit_user_information_app:profile' %}">👤 マイページ</a>
           <form method="post" action="{% url 'login_app:logout' %}" class="logout-form">
             {% csrf_token %}
             <button type="submit" class="logout-btn">ログアウト</button>
@@ -587,7 +591,7 @@
       </div>
     </div>
 
-    {% block header_sub %}{% endblock %}
+    {% block header_sub %}{% if user.is_authenticated %}<nav class="site-tabs" aria-label="利用モード切替"><a href="{% url 'home_app:home' %}?mode=all" class="{% if home.mode == "all" %}is-active{% endif %}">ホーム</a><a href="{% url 'home_app:home' %}?mode=spectator" class="{% if home.mode == "spectator" %}is-active{% endif %}">観戦者向け</a><a href="{% url 'home_app:home' %}?mode=player" class="{% if home.mode == "player" %}is-active{% endif %}">競技者向け</a><a href="{% url 'home_app:home' %}?mode=organizer" class="{% if home.mode == "organizer" %}is-active{% endif %}">主催者向け</a></nav>{% endif %}{% endblock %}
 
     <div class="mobile-drawer" id="mobileDrawer">
       <ul class="drawer-list">

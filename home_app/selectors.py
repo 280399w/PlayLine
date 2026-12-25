@@ -15,7 +15,7 @@ MODE_PLAYER = "player"
 MODE_ORGANIZER = "organizer"
 
 ALLOWED_MODES: dict[str, str] = {
-    MODE_ALL: "全体",
+    MODE_ALL: "ホーム",
     MODE_SPECTATOR: "観戦者向け",
     MODE_PLAYER: "競技者向け",
     MODE_ORGANIZER: "主催者向け",

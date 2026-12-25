@@ -28,7 +28,8 @@ def create_quote(*, user, plan_ids, tournament_id=None):
                  "人数別プランを1つ選んでください。")
         _require(all(p.max_players is None or p.max_players >= tournament.max_participants
                      for p in plans if p.plan_type == "tournament"), "定員に合わないプランです。")
-        _require(tournament.event_end_date > timezone.now(), "終了した大会は契約できません。")
+        _require(tournament.status == "scheduled" and tournament.event_date > timezone.now(),
+                 "未開催の大会だけ契約できます。")
     else:
         _require(types == ["monthly"], "月額プランを選んでください。")
     return ContractQuote.objects.create(

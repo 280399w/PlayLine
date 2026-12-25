@@ -2,6 +2,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import redirect, render
+from django.utils import timezone
+
+from billing_app.models import UserSubscription
 
 from user_app.models import Player, User
 
@@ -33,4 +36,7 @@ def profile_view(request):
         response.status_code = 303
         return response
     return render(request, "edit_user_information_app/profile.html",
-                  {"form": form, "player": player})
+                  {"form": form, "player": player,
+                   "sub": UserSubscription.objects.filter(
+                       user=request.user, status="active",
+                       expires_at__gt=timezone.now()).first()})

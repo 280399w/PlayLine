@@ -1,17 +1,53 @@
 {% extends "base_app.html" %}
 {% block content %}
-<div class="pl-page">
+<div class="pl-page bill">
+<style>
+.bill.pl-page{max-width:1008px}.bill .tabs a{display:inline-block;padding:8px 16px;border-radius:999px;text-decoration:none;font-weight:700}.bill .tabs a.on{background:var(--primary);color:#fff}
+.bill .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.bill .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.bill .pick{display:block;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-md);padding:16px;cursor:pointer}.bill .pick:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
+.bill .cards,.bill .two{margin-bottom:20px}.bill .two{grid-template-columns:1fr}
+@media(min-width:760px){.bill .cards{grid-template-columns:repeat(3,1fr)}.bill .two{grid-template-columns:1fr 1fr}}
+.bill .two section{margin:0}.bill .pick{position:relative;font-weight:400;margin:0}
+.bill .cards .pick input{position:absolute;top:14px;right:14px;width:18px;height:18px;margin:0}
+.bill .opt{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:8px}.bill .opt input{margin:0}.bill .opt span{margin-left:auto}
+.bill .total{text-align:right}.bill .total b{font-size:1.5rem;color:var(--primary)}
+.bill .price{display:block;font-size:1.5rem}.bill .wide{width:100%}.bill .one{max-width:670px;margin:auto}
+</style>
 {% for m in messages %}<p role="alert">{{ m }}</p>{% endfor %}
-<h1>料金プラン</h1>
-{% if quote %}<h2>見積：{{ quote.total_yen }}円（15分間有効）</h2>
-<ul>{% for p in quote.snapshot.plans %}<li>{{ p.name }} {{ p.price }}円</li>{% endfor %}</ul>
-<form method="post">{% csrf_token %}<input type="hidden" name="quote" value="{{ quote.pk }}"><button name="action" value="apply">この内容で申し込む</button></form>{% endif %}
-<form method="post">{% csrf_token %}
-<p>対象の大会（月額プランの場合は「なし」）<select name="tournament"><option value="">なし</option>{% for t in tournaments %}<option value="{{ t.pk }}">{{ t.title }}</option>{% endfor %}</select></p>
-{% for p in plans %}<p><label><input type="checkbox" name="plan" value="{{ p.pk }}">{{ p.name }}（{{ p.get_plan_type_display }}）{{ p.price }}円</label></p>{% empty %}<p>プランは未登録です。</p>{% endfor %}
-<button name="action" value="quote">見積もる</button></form>
-<h2>契約一覧</h2>
-<ul>{% for c in contracts %}<li>{{ c.plan.name }} {{ c.price }}円／{{ c.get_payment_status_display }}
+<h1>料金プラン</h1><p>大会の規模に合わせて。応援を、もっと快適に。</p>
+<p class="tabs"><a href="?tab=tournament" {% if tab != "monthly" %}class="on"{% endif %}>大会ごとのプラン</a><a href="?tab=monthly" {% if tab == "monthly" %}class="on"{% endif %}>広告非表示・月額</a></p>
+{% if quote %}<section><h2>見積：{{ quote.total_yen }}円（15分間有効）</h2>{% for p in quote.snapshot.plans %}<p>{{ p.name }} {{ p.price }}円</p>{% endfor %}
+<form method="post">{% csrf_token %}<input type="hidden" name="quote" value="{{ quote.pk }}"><button name="action" value="apply">この内容で申し込む</button></form></section>{% endif %}
+{% if tab == "monthly" %}
+<section class="one"><h2>広告非表示（{% if sub %}契約中{% else %}未契約{% endif %}）</h2>
+{% for p in plans %}{% if p.plan_type == "monthly" %}<strong class="price">{{ p.price }}円 / 月</strong>
+<p>このアカウントで見るサイト全体の広告を非表示にします。<br><small>大会ごとの料金とは別契約です。</small></p>
+{% if sub %}<p>契約期間：{{ sub.started_at|date:"Y/m/d" }} 〜 {{ sub.expires_at|date:"Y/m/d" }}{% if sub.cancel_at_period_end %}（解約予定）{% endif %}</p>
+{% if not sub.cancel_at_period_end %}<form method="post">{% csrf_token %}<button class="wide" name="action" value="cancel">解約する</button></form>{% endif %}
+{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="plan" value="{{ p.pk }}"><button class="wide" name="action" value="quote">内容を確認する</button></form>{% endif %}
+{% endif %}{% empty %}<p>プランは未登録です。</p>{% endfor %}</section>
+{% else %}
+<form method="post" id="tform" style="background:none;border:0;box-shadow:none;padding:0">{% csrf_token %}
+<div class="cards">{% for p in plans %}{% if p.plan_type == "tournament" %}<label class="pick"><input type="radio" name="plan" value="{{ p.pk }}" data-price="{{ p.price }}" required><b>{{ p.name }}</b><strong class="price">{{ p.price|floatformat:"0g" }}円 <small>/ 大会</small></strong>{% if p.max_players %}{{ p.max_players }}人まで{% else %}人数のプラン上限なし{% endif %}<br>大会終了まで適用</label>{% endif %}{% endfor %}</div>
+<div class="two">
+<section><h2>配信掲載オプション</h2><label class="pick opt"><input type="radio" name="plan" value="" data-price="0" checked> 付けない<span>0円 / 大会</span></label>
+{% for p in plans %}{% if p.plan_type == "featured" %}<label class="pick opt"><input type="radio" name="plan" value="{{ p.pk }}" data-price="{{ p.price }}" data-opt> {{ p.name }}<span>{{ p.price }}円 / 大会</span></label>{% endif %}{% endfor %}</section>
+<section><h2>対象大会 &amp; お支払い</h2><label for="tsel">プランを適用する大会</label>
+<select id="tsel" name="tournament" required {% if not tournaments %}disabled{% endif %}><option value="">--</option>{% for t in tournaments %}<option value="{{ t.pk }}">{{ t.title }}</option>{% endfor %}</select>
+<p>人数別料金と配信掲載は、選んだ大会だけに適用します。</p><p class="total">合計 <b><span id="total">--</span>円</b></p>
+<button class="wide" name="action" value="quote" {% if not tournaments %}disabled{% endif %}>内容を確認する</button></section></div></form>
+<script>
+(function(){
+  var f=document.getElementById('tform');
+  // 人数別と配信掲載は別々のラジオ群にし、送信時はどちらも plan として送る
+  f.querySelectorAll('[data-opt],[value=""][type=radio]').forEach(function(r){r.name='option'});
+  function sum(){var n=0;f.querySelectorAll('input[type=radio]:checked').forEach(function(r){n+=+r.dataset.price});document.getElementById('total').textContent=document.getElementById('tsel').value?n.toLocaleString():'--'}
+  f.addEventListener('change',sum);sum();
+  f.addEventListener('formdata',function(e){var o=e.formData.get('option');if(o)e.formData.append('plan',o);e.formData.delete('option')});
+})();
+</script>
+{% endif %}
+<h2>契約一覧</h2><ul>{% for c in contracts %}<li>{{ c.plan.name }} {{ c.price }}円／{{ c.get_payment_status_display }}
 {% if mock and c.payment_status == "unpaid" %}<form method="post">{% csrf_token %}<input type="hidden" name="key" value="{{ c.application_key }}"><button name="action" value="pay">模擬決済する</button></form>{% endif %}</li>{% empty %}<li>契約はありません。</li>{% endfor %}</ul>
 </div>
 {% endblock %}

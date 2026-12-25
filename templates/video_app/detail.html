@@ -3,6 +3,8 @@
 <div class="pl-page">
 <h1>{{ video.title }}</h1>
 <video controls playsinline style="max-width:100%" src="{% url 'video_app:content' video.pk %}"></video>
+{% if user.is_authenticated %}<form method="post" action="{% url 'video_app:save' video.pk %}">{% csrf_token %}
+<button name="action" value="{{ saved|yesno:'remove,add' }}">{{ saved|yesno:"♥ 保存済み（解除する）,♡ 保存する" }}</button></form>{% endif %}
 <p><a href="{% url 'video_app:list' %}">一覧へ</a></p>
 </div>
 {% endblock %}

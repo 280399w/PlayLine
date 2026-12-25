@@ -1,0 +1,19 @@
+<style>
+.ov{display:grid;gap:22px}.ov a{text-decoration:none}
+.ov-hero{padding:40px 32px;border-radius:12px;color:#fff;background:radial-gradient(circle at 88% 30%,rgba(255,255,255,.14) 0 130px,transparent 131px),linear-gradient(120deg,#1e3a8a,#2563eb)}
+.ov-hero h1{font-size:2.4rem;margin:8px 0}.ov-hero a{display:inline-block;background:#fff;color:var(--primary);padding:10px 18px;border-radius:8px;font-weight:700}
+.ov-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.ov-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.ov-card{display:flex;gap:14px;align-items:center;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-weight:700}
+.ov-icon{width:72px;height:72px;border-radius:8px;background:linear-gradient(135deg,#1d4ed8,#60a5fa);display:grid;place-items:center;font-size:2rem}
+.ov-card small{display:block;font-weight:400;color:var(--text-muted)}.ov h2{display:flex;justify-content:space-between;font-size:1.1rem;margin:0 0 10px}.ov h2 a{font-size:.85rem}
+.ov-clip{display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:8/3;padding:12px;border-radius:8px;background:linear-gradient(#334155,#020617);color:#fff;font-weight:700}
+@media(max-width:600px){.ov-row{gap:6px}.ov-row .ov-card{border-radius:999px;justify-content:center;padding:10px 4px;font-size:.8rem}}
+</style>
+<div class="ov">
+<section class="ov-hero"><small>YOUR NEXT MATCH STARTS HERE</small><h1>Play Line</h1><p>— ゲーム大会を、もっと身近に —</p><a href="{% url 'tournament_app:tournament_list' %}">大会を探す ›</a></section>
+<div class="ov-row"><a class="ov-card" href="{% url 'tournament_app:tournament_list' %}">🏆 大会一覧</a><a class="ov-card" href="{% url 'video_app:list' %}">▶ 動画・クリップ</a><a class="ov-card" href="{% url 'spectator_app:players' %}">👥 選手一覧</a></div>
+<section><h2>今後の大会<a href="{% url 'tournament_app:tournament_list' %}">すべて見る ›</a></h2><div class="ov-two">
+{% for t in upcoming %}<a class="ov-card" href="{% url 'tournament_app:detail' t.pk %}"><span class="ov-icon">🏆</span><span><small>開催予定</small>{{ t.title }}<small>{{ t.game_title }}</small><small>{{ t.event_date|date:"m/d（D）H:i" }}〜</small></span></a>{% empty %}<p>予定されている大会はありません。</p>{% endfor %}</div></section>
+<section><h2>人気のクリップ<a href="{% url 'video_app:list' %}">すべて見る ›</a></h2><div class="ov-two">
+{% for v in clips %}<a class="ov-clip" href="{% url 'video_app:detail' v.pk %}">▶ {{ v.title }}<small>{{ v.duration_seconds }}秒</small></a>{% empty %}<p>クリップはまだありません。</p>{% endfor %}</div></section>
+</div>

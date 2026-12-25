@@ -3,16 +3,31 @@
 <div class="pl-page my">
 <style>.my.pl-page{max-width:960px}.my-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}.my-menu a{display:block;padding:12px;margin-bottom:8px;background:var(--primary-soft);border-radius:8px;text-decoration:none;font-weight:700}.my #id_avatar_color{display:flex;gap:16px;flex-wrap:wrap}.my #id_avatar_color input{width:auto;min-height:0}</style>
 {% for m in messages %}<p role="alert">{{ m }}</p>{% endfor %}
-<h1>マイページ</h1>
+<style>
+.my.pl-page{max-width:1100px}
+.my .my-cols{display:grid;grid-template-columns:1fr;gap:28px;align-items:start}
+@media(min-width:760px){.my .my-cols{grid-template-columns:1fr 1fr}}
+.my .ava{display:inline-block;flex:none;width:36px;height:36px;border-radius:50%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:60%}
+.my .ava.big{width:58px;height:58px}
+.my .colors label{display:inline-flex;align-items:center;gap:8px;margin:8px 20px 0 0}
+.my .colors input{width:16px;height:16px;margin:0}
+.my textarea{height:96px}.my .plan{padding:12px;border:1px solid var(--primary-soft-border);border-radius:8px;background:var(--primary-soft);color:var(--primary);font-size:.9rem}
+.my-head{display:flex;gap:14px;align-items:center;margin-bottom:16px}.my-head h2{margin:0}
+</style>
+<h1>マイページ</h1><p>登録情報・プロフィール設定・参加履歴などを管理できます。</p>
 <div class="my-cols">
 <form method="post">{% csrf_token %}
-{% if player %}<h2>{{ player.player_name }}</h2><p>ID: {{ player.pk }} ／ <a href="{% url 'spectator_app:player' player.pk %}">公開ページ</a></p>{% endif %}
-{{ form.as_p }}<button>変更を保存する</button></form>
-<section class="my-menu"><h2>メニュー</h2>
-<a href="{% url 'spectator_app:favorites' %}">お気に入りの競技者</a>
-<a href="{% url 'entry_app:mine' %}">参加大会一覧</a>
-<a href="{% url 'billing_app:index' %}">契約状況・料金プラン</a>
-<a href="{% url 'notification_app:list' %}">受信トレイ</a>
-<a href="{% url 'userdelete_app:delete' %}">退会する</a>
+<style>.ava{display:inline-flex;width:40px;height:40px;border-radius:50%;background-color:#3b82f6;vertical-align:middle}.ava.big{width:58px;height:58px}.ava.green{background-color:#10b981}.ava.orange{background-color:#f97316}.ava.purple{background-color:#a855f7}.my .colors label{display:inline-flex;gap:8px;align-items:center;margin-right:16px}.my-menu a::after{content:"›";float:right}.my-menu a.quit{background:none;color:#b91c1c;border-top:1px solid var(--border)}</style>
+{% if player %}<div class="my-head"><span class="ava big {{ player.avatar_color }}"></span><div><h2>{{ player.player_name }}</h2>ID: PL{{ player.pk|stringformat:"05d" }} ／ <a href="{% url 'spectator_app:player' player.pk %}">公開ページ</a></div></div>{% endif %}
+<p>{{ form.player_name.label_tag }}{{ form.player_name }}{{ form.player_name.errors }}</p>
+<p>{{ form.profile.label_tag }}{{ form.profile }}{{ form.profile.errors }}</p>
+<p class="colors">アバターの色<br>{% for r in form.avatar_color %}<label>{{ r.tag }}<span class="ava {{ r.data.value }}" title="{{ r.choice_label }}"></span></label>{% endfor %}</p><button>変更を保存する</button></form>
+<section class="my-menu"><h2>メニュー</h2><p class="plan">現在の個人プラン：{% if sub %}広告非表示プラン（有効期限：{{ sub.expires_at|date:"Y/m/d" }}）{% else %}フリープラン（有効期限：なし）{% endif %}</p>
+<a href="{% url 'spectator_app:favorites' %}">☆　お気に入りの競技者</a>
+<a href="{% url 'entry_app:mine' %}">🏆　参加大会一覧</a>
+<a href="{% url 'video_app:saved' %}">▶　保存した動画</a>
+<a href="{% url 'billing_app:index' %}">💳　契約状況・料金プラン</a>
+<a href="{% url 'notification_app:list' %}">✉　受信トレイ</a>
+<a class="quit" href="{% url 'userdelete_app:delete' %}">🗑　退会する</a>
 </section></div></div>
 {% endblock %}
