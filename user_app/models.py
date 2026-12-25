@@ -77,3 +77,55 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self) -> str:
         return self.email
+
+# 選手テーブル
+class Player(models.Model):
+    class AvatarColor(models.TextChoices):
+        BLUE = "blue", "青"
+        GREEN = "green", "緑"
+        ORANGE = "orange", "オレンジ"
+        PURPLE = "purple", "紫"
+
+    player_name = models.CharField("プレイヤー名", max_length=50)
+    user = models.OneToOneField(
+        User,
+        on_delete=models.PROTECT,
+        related_name="player",
+        verbose_name="利用者",
+    )
+    profile = models.TextField("プロフィール", null=True, blank=True)
+    avatar_color = models.CharField(
+        "アバターの色",
+        max_length=20,
+        choices=AvatarColor.choices,
+        default=AvatarColor.BLUE,
+    )
+
+    class Meta:
+        db_table = "players"
+        ordering = ["id"]
+        verbose_name = "選手"
+        verbose_name_plural = "選手"
+
+    def __str__(self) -> str:
+        return f"#{self.pk} {self.player_name}"
+
+
+# 回数制限テーブル（内部設計書 7.21 表59）
+class RateLimit(models.Model):
+    """認証・更新系の固定時間窓レート制限を管理するモデル。"""
+
+    key_hash = models.CharField("HMACキー", max_length=64, primary_key=True)
+    request_count = models.IntegerField("要求回数", default=0)
+    window_started_at = models.DateTimeField("時間窓開始時刻")
+    blocked_until = models.DateTimeField("停止期限", null=True, blank=True)
+    updated_at = models.DateTimeField("最終更新時刻", auto_now=True)
+
+    class Meta:
+        db_table = "rate_limits"
+        ordering = ["key_hash"]
+        verbose_name = "回数制限"
+        verbose_name_plural = "回数制限"
+
+    def __str__(self) -> str:
+        return self.key_hash
